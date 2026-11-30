@@ -33,10 +33,8 @@ func init() {
 	codegen.TemplateFunctions["isJSONSchemaCompatible"] = codegenstate.IsJSONSchemaCompatible
 
 	// Naming
-	initialisms := codegenstate.Initialisms()
-	caser := naming.NewCaser(initialisms)
-	codegen.TemplateFunctions["goCamelCase"] = caser.Camel
-	codegen.TemplateFunctions["goPascalCase"] = caser.Pascal
+	codegen.TemplateFunctions["goCamelCase"] = naming.Camel
+	codegen.TemplateFunctions["goPascalCase"] = naming.Pascal
 
 	// Request / Responses bodies
 	codegen.TemplateFunctions["jsonRequestBody"] = request.FindJSONBody
