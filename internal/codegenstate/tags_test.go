@@ -34,14 +34,8 @@ func TestUsedTags(t *testing.T) {
 	}
 
 	want := openapi3.Tags{
-		{
-			Name:        "Users",
-			Description: "User management operations.",
-		},
-		{
-			Name:        "Accounts",
-			Description: "Account management operations.",
-		},
+		{Name: "Users", Description: "User management operations."},
+		{Name: "Accounts", Description: "Account management operations."},
 	}
 
 	// Act
