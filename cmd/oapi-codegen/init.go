@@ -35,6 +35,8 @@ func init() {
 	// Naming
 	codegen.TemplateFunctions["goCamelCase"] = naming.Camel
 	codegen.TemplateFunctions["goPascalCase"] = naming.Pascal
+	codegen.TemplateFunctions["plural"] = naming.Plural
+	codegen.TemplateFunctions["singular"] = naming.Singular
 
 	// Request / Responses bodies
 	codegen.TemplateFunctions["jsonRequestBody"] = request.FindJSONBody
