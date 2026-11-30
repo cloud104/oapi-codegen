@@ -264,21 +264,6 @@ func With{{ $name }}(clientID, clientSecret, username, password string, oidcIssu
 {{- end }}
 {{ end }}
 
-// The interface specification for the client above.
-type rawClientInterface interface {
-{{range . -}}
-{{$opid := .OperationId -}}
-{{$unexportedOpid := goCamelCase .OperationId -}}
-{{range .ClientMethodVariants}}
-{{if ne .Suffix "WithBody"}}
-    {{.InterfaceComment}}
-    {{$unexportedOpid}}{{.Suffix}}(ctx context.Context{{.ArgsDecl}}, reqEditors... RequestEditorFn) (*http.Response, error)
-{{end -}}
-{{end -}}
-{{end -}}{{/* range . $opid := .OperationId */}}
-}
-
-
 {{/* Generate client methods */}}
 {{range . -}}
 {{$opid := .OperationId -}}

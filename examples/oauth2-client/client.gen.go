@@ -193,64 +193,6 @@ func WithPartnerOAuth(clientID, clientSecret string, oidcIssuerURL ...string) Cl
 	}
 }
 
-// The interface specification for the client above.
-type rawClientInterface interface {
-
-	// StartChargingSession Start an EV charging session
-	//
-	// Drivers may start sessions for themselves.
-	// Fleet partners may start sessions for authorized
-	// vehicles belonging to their fleet.
-	//
-	// Reusing an idempotency key with the same payload
-	// returns the original operation result.
-	//
-	// Takes a body of the `application/json` content type.
-	//
-	// Corresponds with POST /charging-sessions (the `StartChargingSession` operationId).
-	startChargingSession(ctx context.Context, params *StartChargingSessionParams, body StartChargingSessionJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// GetChargingSession Retrieve live charging session details
-	//
-	// Corresponds with GET /charging-sessions/{sessionId} (the `GetChargingSession` operationId).
-	getChargingSession(ctx context.Context, sessionID SessionID, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// StopChargingSession Request termination of a charging session
-	//
-	// Corresponds with POST /charging-sessions/{sessionId}/stop (the `StopChargingSession` operationId).
-	stopChargingSession(ctx context.Context, sessionID SessionID, params *StopChargingSessionParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// GetCurrentDriver Retrieve the authenticated driver profile
-	//
-	// Corresponds with GET /drivers/me (the `GetCurrentDriver` operationId).
-	getCurrentDriver(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// ListFleetInvoices Retrieve corporate monthly invoices
-	//
-	// Corresponds with GET /fleets/{fleetId}/invoices (the `ListFleetInvoices` operationId).
-	listFleetInvoices(ctx context.Context, fleetID FleetID, params *ListFleetInvoicesParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// ListFleetVehicles List registered corporate fleet vehicles
-	//
-	// Corresponds with GET /fleets/{fleetId}/vehicles (the `ListFleetVehicles` operationId).
-	listFleetVehicles(ctx context.Context, fleetID FleetID, params *ListFleetVehiclesParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// GetHealth Platform health check
-	//
-	// Corresponds with GET /health (the `GetHealth` operationId).
-	getHealth(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// SearchChargingStations Discover nearby charging stations
-	//
-	// Returns charging stations within the specified radius,
-	// including real-time connector availability.
-	//
-	// Accessible to both drivers and integration partners.
-	//
-	// Corresponds with GET /stations (the `SearchChargingStations` operationId).
-	searchChargingStations(ctx context.Context, params *SearchChargingStationsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-}
-
 // startChargingSession performs an authenticated POST /charging-sessions (the `StartChargingSession` operationId) request.
 func (c *rawClient) startChargingSession(ctx context.Context, params *StartChargingSessionParams, body StartChargingSessionJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	editors := append(slices.Clone(reqEditors), func(ctx context.Context, req *http.Request) error {
@@ -951,19 +893,19 @@ func (c *rawClient) applyEditors(ctx context.Context, req *http.Request, additio
 	return nil
 }
 
-// Client which conforms to the OpenAPI3 specification for this service.
-type Client struct {
-	rawClientInterface
+// typedClient which conforms to the OpenAPI3 specification for this service.
+type typedClient struct {
+	*rawClient
 }
 
-// newClient creates a new Client, which wraps
+// newTypedClient creates a new typedClient, which wraps
 // Client with return type handling
-func newClient(server string, opts ...ClientOption) (*Client, error) {
+func newTypedClient(server string, opts ...ClientOption) (*typedClient, error) {
 	client, err := newRawClient(server, opts...)
 	if err != nil {
 		return nil, err
 	}
-	return &Client{client}, nil
+	return &typedClient{client}, nil
 }
 
 // WithBaseURL overrides the baseURL.
@@ -1068,16 +1010,16 @@ type StationClient interface {
 	SearchChargingStations(ctx context.Context, params *SearchChargingStationsParams, reqEditors ...RequestEditorFn) (*SearchChargingStationsResponse, error)
 }
 
-// clientSet implements ClientSet using a shared underlying Client.
+// clientSet implements ClientSet using a shared underlying client.
 type clientSet struct {
-	client *Client
+	client *typedClient
 }
 
 // NewClientSet creates a new ClientSet configured with the given server URL
 // and optional client options. All domain-specific clients share the same
-// underlying Client instance.
+// underlying client instance.
 func NewClientSet(server string, opts ...ClientOption) (ClientSet, error) {
-	client, err := newClient(server, opts...)
+	client, err := newTypedClient(server, opts...)
 	if err != nil {
 		return nil, err
 	}
@@ -2009,7 +1951,7 @@ func (r SearchChargingStationsResponse) ContentType() string {
 // Takes a body of the `application/json` content type.
 //
 // Corresponds with POST /charging-sessions (the `StartChargingSession` operationId).
-func (c *Client) StartChargingSession(ctx context.Context, params *StartChargingSessionParams, body StartChargingSessionJSONRequestBody, reqEditors ...RequestEditorFn) (*StartChargingSessionResponse, error) {
+func (c *typedClient) StartChargingSession(ctx context.Context, params *StartChargingSessionParams, body StartChargingSessionJSONRequestBody, reqEditors ...RequestEditorFn) (*StartChargingSessionResponse, error) {
 	rsp, err := c.startChargingSession(ctx, params, body, reqEditors...)
 	if err != nil {
 		return nil, err
@@ -2020,7 +1962,7 @@ func (c *Client) StartChargingSession(ctx context.Context, params *StartCharging
 // GetChargingSession Retrieve live charging session details
 //
 // Corresponds with GET /charging-sessions/{sessionId} (the `GetChargingSession` operationId).
-func (c *Client) GetChargingSession(ctx context.Context, sessionID SessionID, reqEditors ...RequestEditorFn) (*GetChargingSessionResponse, error) {
+func (c *typedClient) GetChargingSession(ctx context.Context, sessionID SessionID, reqEditors ...RequestEditorFn) (*GetChargingSessionResponse, error) {
 	rsp, err := c.getChargingSession(ctx, sessionID, reqEditors...)
 	if err != nil {
 		return nil, err
@@ -2031,7 +1973,7 @@ func (c *Client) GetChargingSession(ctx context.Context, sessionID SessionID, re
 // StopChargingSession Request termination of a charging session
 //
 // Corresponds with POST /charging-sessions/{sessionId}/stop (the `StopChargingSession` operationId).
-func (c *Client) StopChargingSession(ctx context.Context, sessionID SessionID, params *StopChargingSessionParams, reqEditors ...RequestEditorFn) (*StopChargingSessionResponse, error) {
+func (c *typedClient) StopChargingSession(ctx context.Context, sessionID SessionID, params *StopChargingSessionParams, reqEditors ...RequestEditorFn) (*StopChargingSessionResponse, error) {
 	rsp, err := c.stopChargingSession(ctx, sessionID, params, reqEditors...)
 	if err != nil {
 		return nil, err
@@ -2042,7 +1984,7 @@ func (c *Client) StopChargingSession(ctx context.Context, sessionID SessionID, p
 // GetCurrentDriver Retrieve the authenticated driver profile
 //
 // Corresponds with GET /drivers/me (the `GetCurrentDriver` operationId).
-func (c *Client) GetCurrentDriver(ctx context.Context, reqEditors ...RequestEditorFn) (*GetCurrentDriverResponse, error) {
+func (c *typedClient) GetCurrentDriver(ctx context.Context, reqEditors ...RequestEditorFn) (*GetCurrentDriverResponse, error) {
 	rsp, err := c.getCurrentDriver(ctx, reqEditors...)
 	if err != nil {
 		return nil, err
@@ -2053,7 +1995,7 @@ func (c *Client) GetCurrentDriver(ctx context.Context, reqEditors ...RequestEdit
 // ListFleetInvoices Retrieve corporate monthly invoices
 //
 // Corresponds with GET /fleets/{fleetId}/invoices (the `ListFleetInvoices` operationId).
-func (c *Client) ListFleetInvoices(ctx context.Context, fleetID FleetID, params *ListFleetInvoicesParams, reqEditors ...RequestEditorFn) (*ListFleetInvoicesResponse, error) {
+func (c *typedClient) ListFleetInvoices(ctx context.Context, fleetID FleetID, params *ListFleetInvoicesParams, reqEditors ...RequestEditorFn) (*ListFleetInvoicesResponse, error) {
 	rsp, err := c.listFleetInvoices(ctx, fleetID, params, reqEditors...)
 	if err != nil {
 		return nil, err
@@ -2064,7 +2006,7 @@ func (c *Client) ListFleetInvoices(ctx context.Context, fleetID FleetID, params 
 // ListFleetVehicles List registered corporate fleet vehicles
 //
 // Corresponds with GET /fleets/{fleetId}/vehicles (the `ListFleetVehicles` operationId).
-func (c *Client) ListFleetVehicles(ctx context.Context, fleetID FleetID, params *ListFleetVehiclesParams, reqEditors ...RequestEditorFn) (*ListFleetVehiclesResponse, error) {
+func (c *typedClient) ListFleetVehicles(ctx context.Context, fleetID FleetID, params *ListFleetVehiclesParams, reqEditors ...RequestEditorFn) (*ListFleetVehiclesResponse, error) {
 	rsp, err := c.listFleetVehicles(ctx, fleetID, params, reqEditors...)
 	if err != nil {
 		return nil, err
@@ -2075,7 +2017,7 @@ func (c *Client) ListFleetVehicles(ctx context.Context, fleetID FleetID, params 
 // GetHealth Platform health check
 //
 // Corresponds with GET /health (the `GetHealth` operationId).
-func (c *Client) GetHealth(ctx context.Context, reqEditors ...RequestEditorFn) (*GetHealthResponse, error) {
+func (c *typedClient) GetHealth(ctx context.Context, reqEditors ...RequestEditorFn) (*GetHealthResponse, error) {
 	rsp, err := c.getHealth(ctx, reqEditors...)
 	if err != nil {
 		return nil, err
@@ -2091,7 +2033,7 @@ func (c *Client) GetHealth(ctx context.Context, reqEditors ...RequestEditorFn) (
 // Accessible to both drivers and integration partners.
 //
 // Corresponds with GET /stations (the `SearchChargingStations` operationId).
-func (c *Client) SearchChargingStations(ctx context.Context, params *SearchChargingStationsParams, reqEditors ...RequestEditorFn) (*SearchChargingStationsResponse, error) {
+func (c *typedClient) SearchChargingStations(ctx context.Context, params *SearchChargingStationsParams, reqEditors ...RequestEditorFn) (*SearchChargingStationsResponse, error) {
 	rsp, err := c.searchChargingStations(ctx, params, reqEditors...)
 	if err != nil {
 		return nil, err

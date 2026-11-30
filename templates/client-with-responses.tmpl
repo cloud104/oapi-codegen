@@ -1,6 +1,6 @@
 // typedClient which conforms to the OpenAPI3 specification for this service.
 type typedClient struct {
-    rawClientInterface
+    *rawClient
 }
 
 // newTypedClient creates a new typedClient, which wraps
@@ -58,14 +58,14 @@ type {{ $client.TypeName }} interface {
 }
 {{- end }}
 
-// clientSet implements ClientSet using a shared underlying typedClient.
+// clientSet implements ClientSet using a shared underlying client.
 type clientSet struct {
     client *typedClient
 }
 
 // NewClientSet creates a new ClientSet configured with the given server URL
 // and optional client options. All domain-specific clients share the same
-// underlying typedClient instance.
+// underlying client instance.
 func NewClientSet(server string, opts ...ClientOption) (ClientSet, error) {
     client, err := newTypedClient(server, opts...)
     if err != nil {
