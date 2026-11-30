@@ -19,7 +19,10 @@ func Pascal(name string) string {
 }
 
 func newCaser() *strcase.Caser {
-	initialisms := codegenstate.Initialisms()
+	return newCaserWithInitialisms(codegenstate.Initialisms())
+}
+
+func newCaserWithInitialisms(initialisms []string) *strcase.Caser {
 	overrides := make(map[string]bool, len(initialisms))
 
 	for _, word := range initialisms {

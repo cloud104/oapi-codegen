@@ -48,7 +48,9 @@ func TestCaser_Camel(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			if got := Camel(tt.input); got != tt.want {
+			caser := newCaserWithInitialisms(tt.initialisms)
+
+			if got := caser.ToCamel(tt.input); got != tt.want {
 				t.Errorf("Camel(%q) = %q, want %q", tt.input, got, tt.want)
 			}
 		})
@@ -101,7 +103,9 @@ func TestCaser_Pascal(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			if got := Pascal(tt.input); got != tt.want {
+			caser := newCaserWithInitialisms(tt.initialisms)
+
+			if got := caser.ToPascal(tt.input); got != tt.want {
 				t.Errorf("Pascal(%q) = %q, want %q", tt.input, got, tt.want)
 			}
 		})
