@@ -5,14 +5,27 @@ info:
   version: 1.0.0
   description: Minimal OpenAPI specification for codegenstate tests.
 
+tags:
+  - name: Users
+    description: User management operations.
+
+  - name: Accounts
+    description: Account management operations.
+
+  - name: Internal
+    description: Declared but unused tag.
+
 security:
-  - BearerAuth: [ ]
+  - BearerAuth: []
 
 paths:
   /users:
     get:
       operationId: listUsers
       summary: List users
+      tags:
+        - Accounts
+        - Users
       responses:
         "200":
           description: Successful response
@@ -27,6 +40,9 @@ paths:
     get:
       operationId: getUser
       summary: Get a user by ID
+      tags:
+        - Users
+        - Undeclared
       parameters:
         - name: id
           in: path
