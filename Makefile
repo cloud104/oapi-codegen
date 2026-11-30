@@ -22,3 +22,6 @@ sync-oapi-codegen: ## Sync the oapi-codegen CLI entrypoint with the module versi
 	@curl --fail --silent --show-error --location \
 		"$(OAPI_CODEGEN_URL)" \
 		--output "$(OAPI_CODEGEN_MAIN)"
+	@sed -i.bak 's/util\.LoadSwaggerWithOverlay(/LoadSwaggerWithOverlay(/g' "$(OAPI_CODEGEN_MAIN)"
+	@rm -f "$(OAPI_CODEGEN_MAIN).bak"
+	@gofmt -w "$(OAPI_CODEGEN_MAIN)"
