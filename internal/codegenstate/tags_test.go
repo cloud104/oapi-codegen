@@ -2,6 +2,7 @@ package codegenstate
 
 import (
 	"path/filepath"
+	"reflect"
 	"testing"
 
 	"github.com/getkin/kin-openapi/openapi3"
@@ -19,12 +20,6 @@ func TestUsedTags(t *testing.T) {
 		t.Fatalf("failed to load OpenAPI spec: %v", err)
 	}
 
-	spec.Tags = openapi3.Tags{
-		{Name: "Users"},
-		{Name: "Unused"},
-	}
-	spec.Paths.Value("/users").Get.Tags = []string{"Users"}
-
 	config := codegen.Configuration{
 		PackageName: "testapi",
 		Generate: codegen.GenerateOptions{
@@ -38,6 +33,17 @@ func TestUsedTags(t *testing.T) {
 		t.Fatalf("failed to generate code: %v", err)
 	}
 
+	want := openapi3.Tags{
+		{
+			Name:        "Users",
+			Description: "User management operations.",
+		},
+		{
+			Name:        "Accounts",
+			Description: "Account management operations.",
+		},
+	}
+
 	// Act
 	got, err := UsedTags()
 	if err != nil {
@@ -45,11 +51,7 @@ func TestUsedTags(t *testing.T) {
 	}
 
 	// Assert
-	if len(got) != 1 {
-		t.Fatalf("unexpected number of tags: got %d, want 1", len(got))
-	}
-
-	if got[0].Name != "Users" {
-		t.Errorf("unexpected tag: got %q, want %q", got[0].Name, "Users")
+	if !reflect.DeepEqual(got, want) {
+		t.Errorf("unexpected tags: got %+v, want %+v", got, want)
 	}
 }
