@@ -2,6 +2,7 @@ package codegenstate
 
 import (
 	"errors"
+	"fmt"
 
 	"github.com/getkin/kin-openapi/openapi3"
 	"github.com/oapi-codegen/oapi-codegen/v2/pkg/codegen"
@@ -15,7 +16,7 @@ func UsedTags() (openapi3.Tags, error) {
 
 	ops, err := codegen.OperationDefinitions(spec)
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("extracting operation definitions: %w", err)
 	}
 
 	return UsedTagsByOperations(ops)
