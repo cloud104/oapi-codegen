@@ -28,67 +28,25 @@ func WithBaseURL(baseURL string) ClientOption {
 }
 
 {{- $operations := . -}}
-{{- $tags := list -}}
-
-{{- range $operations -}}
-    {{- range .Spec.Tags -}}
-        {{- $tags = append $tags . -}}
-    {{- end -}}
-{{- end -}}
-
-{{- $tags = sortAlpha (uniq $tags) }}
+{{- $clients := clientsForOperations $operations }}
 
 // ClientSet defines a unified interface for accessing
 // domain-specific clients. It provides a single entry point for all
 // supported domain operations.
 type ClientSet interface {
-    {{- range $tag := $tags }}
-    {{- $name := goPascalCase (singular $tag) }}
-    {{- $description := trim (tagDescription $tag) }}
+    {{- range $clients }}
 
-    {{- if $description }}
-    {{- $description = printf "%s." (trimSuffix "." (untitle $description)) }}
-
-    {{- range $i, $line := splitList "\n" $description }}
-    {{- if eq $i 0 }}
-
-    // {{ $name }} returns the client for {{ trim $line }}
-    {{- else if trim $line }}
-    // {{ trim $line }}
-    {{- else }}
-    //
-    {{- end }}
-    {{- end }}
-    {{- else }}
-
-    // {{ $name }} returns the client for {{ $tag }} operations.
-    {{- end }}
-    {{ $name }}() {{ $name }}Client
+    {{ .MethodComment }}
+    {{ .MethodName }}() {{ .TypeName }}
     {{- end }}
 }
-{{- range $tag := $tags }}
-{{- $interfaceName := printf "%sClient" (goPascalCase (singular $tag)) }}
-    {{- $description := trim (tagDescription $tag) }}
 
-    {{- if $description }}
-        {{- $description = printf "%s." (trimSuffix "." (untitle $description)) }}
-        {{- range $i, $line := splitList "\n" $description }}
-            {{- if eq $i 0 }}
+{{- range $client := $clients }}
 
-                // {{ $interfaceName }} defines the interface for {{ trim $line }}
-            {{- else if trim $line }}
-                // {{ trim $line }}
-            {{- else }}
-                //
-            {{- end }}
-        {{- end }}
-    {{- else }}
-
-        // {{ $interfaceName }} defines the interface for performing {{ $tag }} operations.
-    {{- end }}
-type {{ $interfaceName }} interface {
+{{ $client.TypeComment }}
+type {{ $client.TypeName }} interface {
     {{- range $operations }}
-    {{- if has $tag .Spec.Tags }}
+    {{- if has $client.Tag.Name .Spec.Tags }}
     {{- $opid := .OperationId }}
     {{- range .ClientMethodVariants }}
     {{- if ne .Suffix "WithBody" }}
@@ -115,31 +73,14 @@ func NewClientSet(server string, opts ...ClientOption) (ClientSet, error) {
     if err != nil {
         return nil, err
     }
+
     return &clientSet{client: client}, nil
 }
 
-{{- range $tag := $tags }}
-{{- $name := goPascalCase (singular $tag) }}
-{{- $interfaceName := printf "%sClient" $name }}
-{{- $description := trim (tagDescription $tag) }}
+{{- range $clients }}
 
-{{- if $description }}
-{{- $description = printf "%s." (trimSuffix "." (untitle $description)) }}
-{{- range $i, $line := splitList "\n" $description }}
-{{- if eq $i 0 }}
-
-// {{ $name }} returns the client for {{ trim $line }}
-{{- else if trim $line }}
-// {{ trim $line }}
-{{- else }}
-//
-{{- end }}
-{{- end }}
-{{- else }}
-
-// {{ $name }} returns the client for {{ $tag }} operations.
-{{- end }}
-func (c *clientSet) {{ $name }}() {{ $interfaceName }} {
+{{ .MethodComment }}
+func (c *clientSet) {{ .MethodName }}() {{ .TypeName }} {
     return c.client
 }
 {{- end }}

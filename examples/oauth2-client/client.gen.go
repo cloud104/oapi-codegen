@@ -1081,6 +1081,7 @@ func NewClientSet(server string, opts ...ClientOption) (ClientSet, error) {
 	if err != nil {
 		return nil, err
 	}
+
 	return &clientSet{client: client}, nil
 }
 
