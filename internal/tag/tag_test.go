@@ -81,7 +81,7 @@ func TestClientsForOperations(t *testing.T) {
 	ops := loadOperations(t)
 	clients := ClientsForOperations(ops)
 
-	var got []string
+	var got = make([]string, 0, len(clients))
 	for _, client := range clients {
 		got = append(got, client.TypeName())
 	}
