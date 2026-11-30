@@ -11,6 +11,7 @@ import (
 	"github.com/cloud104/oapi-codegen/internal/request"
 	"github.com/cloud104/oapi-codegen/internal/response"
 	"github.com/cloud104/oapi-codegen/internal/security"
+	"github.com/cloud104/oapi-codegen/internal/tag"
 )
 
 func init() {
@@ -27,24 +28,6 @@ func init() {
 		if !exists {
 			codegen.TemplateFunctions[name] = fn
 		}
-	}
-
-	codegen.TemplateFunctions["tagDescription"] = func(name string) string {
-		spec, err := codegenstate.InlineSpec()
-		if err != nil {
-			panic(err)
-		}
-
-		if spec == nil {
-			return ""
-		}
-
-		tag := spec.Tags.Get(name)
-		if tag == nil {
-			return ""
-		}
-
-		return strings.TrimSpace(tag.Description)
 	}
 
 	// OpenAPI version and schema compatibility
@@ -66,4 +49,8 @@ func init() {
 	// Security / authentication
 	codegen.TemplateFunctions["securityForOperation"] = security.ForOperation
 	codegen.TemplateFunctions["securityForOperations"] = security.ForOperations
+
+	// Tag-based clients
+	codegen.TemplateFunctions["clientsForOperation"] = tag.ClientsForOperation
+	codegen.TemplateFunctions["clientsForOperations"] = tag.ClientsForOperations
 }
