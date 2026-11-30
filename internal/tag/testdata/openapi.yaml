@@ -1,0 +1,30 @@
+openapi: "3.2.1"
+
+info:
+  title: Test API
+  version: 1.0.0
+
+tags:
+  - name: users
+    description: User operations.
+  - name: products
+    description: Product operations.
+
+paths:
+  /users:
+    get:
+      operationId: listUsers
+      tags:
+        - users
+      responses:
+        "200":
+          description: OK
+
+  /products:
+    get:
+      operationId: listProducts
+      tags:
+        - products
+      responses:
+        "200":
+          description: OK
