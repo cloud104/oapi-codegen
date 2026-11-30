@@ -12,6 +12,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Pong'
+      tags:
+        - health
 components:
   schemas:
     # base types
@@ -23,3 +25,6 @@ components:
         ping:
           type: string
           example: pong
+tags:
+  - name: health
+    description: Service health and availability operations.
