@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"fmt"
 	"path"
 	"strings"
 
@@ -25,7 +26,7 @@ import (
 func LoadSwaggerWithOverlay(filePath string, opts util.LoadSwaggerWithOverlayOpts) (*openapi3.T, error) {
 	swagger, err := util.LoadSwaggerWithOverlay(filePath, opts)
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("failed to load OpenAPI specification %q with optional overlay: %w", filePath, err)
 	}
 
 	swagger.InternalizeRefs(context.Background(), refNameResolver)
