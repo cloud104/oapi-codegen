@@ -320,7 +320,7 @@ func main() {
 		overlayOpts.Strict = *opts.OutputOptions.Overlay.Strict
 	}
 
-	swagger, err := util.LoadSwaggerWithOverlay(flag.Arg(0), overlayOpts)
+	swagger, err := LoadSwaggerWithOverlay(flag.Arg(0), overlayOpts)
 	if err != nil {
 		errExit("error loading swagger spec in %s\n: %s\n", flag.Arg(0), err)
 	}
