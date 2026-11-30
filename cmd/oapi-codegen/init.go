@@ -11,6 +11,7 @@ import (
 	"github.com/cloud104/oapi-codegen/internal/request"
 	"github.com/cloud104/oapi-codegen/internal/response"
 	"github.com/cloud104/oapi-codegen/internal/security"
+	"github.com/cloud104/oapi-codegen/internal/tag"
 )
 
 func init() {
@@ -35,6 +36,8 @@ func init() {
 	// Naming
 	codegen.TemplateFunctions["goCamelCase"] = naming.Camel
 	codegen.TemplateFunctions["goPascalCase"] = naming.Pascal
+	codegen.TemplateFunctions["plural"] = naming.Plural
+	codegen.TemplateFunctions["singular"] = naming.Singular
 
 	// Request / Responses bodies
 	codegen.TemplateFunctions["jsonRequestBody"] = request.FindJSONBody
@@ -46,4 +49,8 @@ func init() {
 	// Security / authentication
 	codegen.TemplateFunctions["securityForOperation"] = security.ForOperation
 	codegen.TemplateFunctions["securityForOperations"] = security.ForOperations
+
+	// Tag-based clients
+	codegen.TemplateFunctions["clientsForOperation"] = tag.ClientsForOperation
+	codegen.TemplateFunctions["clientsForOperations"] = tag.ClientsForOperations
 }

@@ -99,6 +99,8 @@ paths:
             application/xml:
               schema:
                 $ref: '#/components/schemas/BeerPage'
+      tags:
+        - beers
 
     post:
       summary: Create a new beer
@@ -136,6 +138,8 @@ paths:
 
         '415':
           $ref: '#/components/responses/UnsupportedMediaType'
+      tags:
+        - beers
 
   /beers/export:
     get:
@@ -160,6 +164,8 @@ paths:
 
         '400':
           $ref: '#/components/responses/BadRequest'
+      tags:
+        - beers
 
   /beers/{beerId}:
     parameters:
@@ -208,6 +214,8 @@ paths:
 
         '404':
           $ref: '#/components/responses/NotFound'
+      tags:
+        - beers
 
     put:
       summary: Replace a beer
@@ -237,6 +245,8 @@ paths:
 
         '415':
           $ref: '#/components/responses/UnsupportedMediaType'
+      tags:
+        - beers
 
     patch:
       summary: Partially update a beer
@@ -266,6 +276,8 @@ paths:
 
         '415':
           $ref: '#/components/responses/UnsupportedMediaType'
+      tags:
+        - beers
 
     delete:
       summary: Delete a beer
@@ -286,6 +298,8 @@ paths:
             application/json:
               schema:
                 type: object
+      tags:
+        - beers
 
 components:
   responses:
@@ -514,3 +528,7 @@ components:
         message:
           type: string
           example: Beer with id 7 was not found
+
+tags:
+  - name: beers
+    description: Beer management operations.

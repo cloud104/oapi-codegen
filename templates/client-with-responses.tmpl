@@ -1,18 +1,16 @@
-{{$clientTypeName := opts.OutputOptions.ClientTypeName -}}
-
-// {{ $clientTypeName }} which conforms to the OpenAPI3 specification for this service.
-type {{ $clientTypeName }} struct {
-    rawClientInterface
+// typedClient which conforms to the OpenAPI3 specification for this service.
+type typedClient struct {
+    *rawClient
 }
 
-// New{{ $clientTypeName }} creates a new {{ $clientTypeName }}, which wraps
+// newTypedClient creates a new typedClient, which wraps
 // Client with return type handling
-func New{{ $clientTypeName }}(server string, opts ...ClientOption) (*{{ $clientTypeName }}, error) {
+func newTypedClient(server string, opts ...ClientOption) (*typedClient, error) {
     client, err := newRawClient(server, opts...)
     if err != nil {
         return nil, err
     }
-    return &{{ $clientTypeName }}{client}, nil
+    return &typedClient{client}, nil
 }
 
 // WithBaseURL overrides the baseURL.
@@ -27,9 +25,26 @@ func WithBaseURL(baseURL string) ClientOption {
 	}
 }
 
-// {{ $clientTypeName }}Interface is the interface specification for the client with responses above.
-type {{ $clientTypeName }}Interface interface {
-{{range . -}}
+{{- $operations := . -}}
+{{- $clients := clientsForOperations $operations }}
+
+// ClientSet defines a unified interface for accessing
+// domain-specific clients. It provides a single entry point for all
+// supported domain operations.
+type ClientSet interface {
+    {{- range $clients }}
+
+    {{ .MethodComment }}
+    {{ .MethodName }}() {{ .TypeName }}
+    {{- end }}
+}
+
+{{- range $client := $clients }}
+
+{{ $client.TypeComment }}
+type {{ $client.TypeName }} interface {
+{{range $operations -}}
+{{if has $client.Tag.Name .Spec.Tags -}}
 {{$opid := .OperationId -}}
 {{range .ClientMethodVariants}}
 {{if ne .Suffix "WithBody"}}
@@ -38,7 +53,34 @@ type {{ $clientTypeName }}Interface interface {
 {{end -}}
 {{end -}}
 {{end -}}{{/* range . $opid := .OperationId */}}
+{{end -}}
 }
+{{- end }}
+
+// clientSet implements ClientSet using a shared underlying client.
+type clientSet struct {
+    client *typedClient
+}
+
+// NewClientSet creates a new ClientSet configured with the given server URL
+// and optional client options. All domain-specific clients share the same
+// underlying client instance.
+func NewClientSet(server string, opts ...ClientOption) (ClientSet, error) {
+    client, err := newTypedClient(server, opts...)
+    if err != nil {
+        return nil, err
+    }
+
+    return &clientSet{client: client}, nil
+}
+
+{{- range $clients }}
+
+{{ .MethodComment }}
+func (c *clientSet) {{ .MethodName }}() {{ .TypeName }} {
+    return c.client
+}
+{{- end }}
 
 {{range .}}{{$opid := .OperationId}}{{$op := .}}
 {{$responseTypeDefinitions := getResponseTypeDefinitions .}}
@@ -146,7 +188,7 @@ func (r {{genResponseTypeName $opid | ucFirst}}) ContentType() string {
 {{range .ClientMethodVariants}}
 {{if ne .Suffix "WithBody"}}
 {{.MethodComment}}
-func (c *{{ $clientTypeName }}) {{$opid}}{{.Suffix}}(ctx context.Context{{.ArgsDecl}}, reqEditors... RequestEditorFn) (*{{genResponseTypeName $opid}}, error) {
+func (c *typedClient) {{$opid}}{{.Suffix}}(ctx context.Context{{.ArgsDecl}}, reqEditors... RequestEditorFn) (*{{genResponseTypeName $opid}}, error) {
     rsp, err := c.{{$unexportedOpid}}{{.Suffix}}(ctx{{.CallArgs}}, reqEditors...)
     if err != nil {
         return nil, err
