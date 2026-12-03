@@ -11,7 +11,7 @@ require (
 	github.com/huandu/xstrings v1.6.6
 	github.com/jinzhu/inflection v1.0.0
 	github.com/oapi-codegen/oapi-codegen/v2 v2.9.0
-	github.com/pb33f/libopenapi v0.44.0
+	github.com/pb33f/libopenapi v0.45.1
 	go.yaml.in/yaml/v4 v4.0.0
 )
 
