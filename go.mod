@@ -8,7 +8,7 @@ require (
 	github.com/dustin/go-humanize v1.1.0
 	github.com/ettle/strcase v0.2.0
 	github.com/getkin/kin-openapi v0.154.0
-	github.com/huandu/xstrings v1.6.10
+	github.com/huandu/xstrings v1.6.12
 	github.com/jinzhu/inflection v1.0.0
 	github.com/oapi-codegen/oapi-codegen/v2 v2.9.0
 	github.com/pb33f/libopenapi v0.45.5
